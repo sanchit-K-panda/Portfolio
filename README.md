@@ -2,7 +2,6 @@
 
 A stunning, high-performance portfolio website built with **Next.js 14**, **TypeScript**, **Tailwind CSS**, and **Framer Motion**. Features advanced animations, smooth transitions, dark mode, and a fully responsive design.
 
-![Portfolio Preview](https://via.placeholder.com/1200x600?text=Portfolio+Preview)
 
 ## ✨ Features
 
