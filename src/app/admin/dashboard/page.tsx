@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { getAuthHeaders } from '@/lib/api'
 
 interface DashboardStats {
   projects: number
@@ -36,7 +37,7 @@ export default function AdminDashboard() {
           fetch(`${API_URL}/api/projects`).then(r => r.json()),
           fetch(`${API_URL}/api/skills`).then(r => r.json()),
           fetch(`${API_URL}/api/testimonials`).then(r => r.json()),
-          fetch(`${API_URL}/api/contact`).then(r => r.json()),
+          fetch(`${API_URL}/api/contact`, { headers: getAuthHeaders() }).then(r => r.json()),
           fetch(`${API_URL}/api/newsletter`).then(r => r.json()),
           fetch(`${API_URL}/api/blog`).then(r => r.json()),
         ])

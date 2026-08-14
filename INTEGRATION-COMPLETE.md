@@ -6,7 +6,7 @@
 - ✅ Login page at `/admin/login`
 - ✅ JWT authentication with MongoDB Atlas
 - ✅ Protected admin dashboard
-- ✅ Credentials: `admin@sanchit.dev` / `admin123`
+- ✅ Credentials: `admin@sanchit.dev` / `<your ADMIN_PASSWORD>`
 
 ### 2. **Contact Form**
 - ✅ Connected to `/api/contact` endpoint
@@ -124,7 +124,7 @@ npm run dev
 
 ### Test Admin Login:
 1. Go to http://localhost:3000/admin/login
-2. Enter: `admin@sanchit.dev` / `admin123`
+2. Enter: `admin@sanchit.dev` / `<your ADMIN_PASSWORD>`
 3. You'll be redirected to the dashboard
 4. See real-time stats from your database
 
@@ -137,12 +137,12 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 
 ### Backend (`.env`)
 ```
-DATABASE_URL=mongodb+srv://portfolio_admin:***@portfolio.2bvz0ez.mongodb.net/portfolio?retryWrites=true&w=majority&appName=Portfolio
+DATABASE_URL=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/portfolio?retryWrites=true&w=majority
 JWT_SECRET=***
 PORT=5000
 NODE_ENV=development
 ADMIN_EMAIL=admin@sanchit.dev
-ADMIN_PASSWORD=admin123
+ADMIN_PASSWORD=<your ADMIN_PASSWORD>
 FRONTEND_URL=http://localhost:3000
 ```
 

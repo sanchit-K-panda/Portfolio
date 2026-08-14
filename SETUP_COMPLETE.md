@@ -44,7 +44,7 @@ NEXT_PUBLIC_SENTRY_DSN=https://your-key@sentry.io/your-project-id
 
 **Demo Credentials**:
 - Email: `admin@sanchit.dev`
-- Password: `admin123`
+- Password: `<your ADMIN_PASSWORD>`
 
 **Dashboard Sections** (coming soon):
 - Projects management (CRUD)
@@ -81,7 +81,7 @@ Frontend runs on: http://localhost:3000
 1. Go to: http://localhost:3000/admin/login
 2. Enter credentials:
    - Email: `admin@sanchit.dev`
-   - Password: `admin123`
+   - Password: `<your ADMIN_PASSWORD>`
 3. Click "Sign In"
 4. You'll be redirected to the dashboard
 
@@ -174,7 +174,7 @@ curl http://localhost:5000/health
 
 # Test admin login
 # Go to: http://localhost:3000/admin/login
-# Use: admin@sanchit.dev / admin123
+# Use: admin@sanchit.dev / <your ADMIN_PASSWORD>
 
 # Test contact form
 # Go to: http://localhost:3000 (scroll to contact)

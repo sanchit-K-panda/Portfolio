@@ -100,7 +100,7 @@ npm run seed:admin
 
 This will create an admin with:
 - **Email**: admin@sanchit.dev (or your ADMIN_EMAIL)
-- **Password**: admin123 (or your ADMIN_PASSWORD)
+- **Password**: value of ADMIN_PASSWORD
 
 ⚠️ **Change the password after first login!**
 
@@ -166,7 +166,7 @@ curl -X POST http://localhost:5000/api/newsletter `
 ```bash
 curl -X POST http://localhost:5000/api/auth/login `
   -H "Content-Type: application/json" `
-  -d '{"email":"admin@sanchit.dev","password":"admin123"}'
+  -d '{"email":"admin@sanchit.dev","password":"<your ADMIN_PASSWORD>"}'
 ```
 
 ## 📊 Current Project Status

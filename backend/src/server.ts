@@ -12,20 +12,30 @@ import experienceRoutes from './routes/experience.routes'
 import testimonialRoutes from './routes/testimonial.routes'
 import blogRoutes from './routes/blog.routes'
 import authRoutes from './routes/auth.routes'
+import { getAllowedOrigins, isProduction, validateConfig } from './lib/config'
 
 dotenv.config()
+validateConfig()
 
 const app = express()
 const PORT = process.env.PORT || 5000
+const allowedOrigins = getAllowedOrigins()
+
+app.disable('x-powered-by')
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+    callback(new Error('Origin not allowed by CORS'))
+  },
   credentials: true
 }))
 
-app.use(express.json())
-app.use(express.urlencoded({ extended: true }))
+app.use(express.json({ limit: '100kb' }))
+app.use(express.urlencoded({ extended: true, limit: '100kb' }))
 
 // Rate limiting
 const limiter = rateLimit({
@@ -56,10 +66,12 @@ app.get('/health', (req, res) => {
 // Error handling middleware
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
   console.error(err.stack)
-  res.status(err.status || 500).json({
+  const status = err.status || 500
+  const exposeMessage = !isProduction() || status < 500
+  res.status(status).json({
     error: {
-      message: err.message || 'Internal Server Error',
-      status: err.status || 500
+      message: exposeMessage ? err.message || 'Internal Server Error' : 'Internal Server Error',
+      status
     }
   })
 })

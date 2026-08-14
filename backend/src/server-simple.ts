@@ -1,19 +1,28 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import { getAllowedOrigins } from './lib/config'
 
 dotenv.config()
 
 const app = express()
 const PORT = process.env.PORT || 5000
+const allowedOrigins = getAllowedOrigins()
+
+app.disable('x-powered-by')
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true)
+    }
+    callback(new Error('Origin not allowed by CORS'))
+  },
   credentials: true
 }))
 
-app.use(express.json())
+app.use(express.json({ limit: '100kb' }))
 
 // Health check
 app.get('/health', (req, res) => {
@@ -23,10 +32,12 @@ app.get('/health', (req, res) => {
   })
 })
 
-// Test route
-app.get('/api/test', (req, res) => {
-  res.json({ message: 'Backend API is working!' })
-})
+// Test route (non-production only)
+if (process.env.NODE_ENV !== 'production') {
+  app.get('/api/test', (req, res) => {
+    res.json({ message: 'Backend API is working!' })
+  })
+}
 
 // Start server
 const server = app.listen(PORT, () => {

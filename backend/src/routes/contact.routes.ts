@@ -3,6 +3,7 @@ import { body, validationResult } from 'express-validator'
 import rateLimit from 'express-rate-limit'
 import prisma from '../lib/prisma'
 import { sendEmail } from '../lib/email'
+import { requireAdmin, requireAuth } from '../middleware/auth'
 
 const router = Router()
 
@@ -33,7 +34,7 @@ router.post(
       const { name, email, subject, message } = req.body
 
       // Save to database
-      const contact = await prisma.contact.create({
+      await prisma.contact.create({
         data: {
           name,
           email,
@@ -78,5 +79,27 @@ router.post(
     }
   }
 )
+
+// GET /api/contact - List submissions (admin only)
+router.get('/', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    const contacts = await prisma.contact.findMany({
+      orderBy: { createdAt: 'desc' },
+    })
+    res.json(contacts)
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch contact submissions' })
+  }
+})
+
+// DELETE /api/contact/:id - Delete a submission (admin only)
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
+  try {
+    await prisma.contact.delete({ where: { id: req.params.id } })
+    res.json({ success: true })
+  } catch (error) {
+    res.status(404).json({ error: 'Contact submission not found' })
+  }
+})
 
 export default router
