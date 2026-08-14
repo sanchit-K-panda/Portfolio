@@ -13,6 +13,24 @@ export function formatDate(date: Date | string): string {
   })
 }
 
+export function formatDateTime(date: Date | string): string {
+  return new Date(date).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+export function scrollToTop(): void {
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+export function scrollToSection(id: string): void {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+}
+
 export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number

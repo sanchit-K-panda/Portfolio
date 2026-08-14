@@ -16,6 +16,9 @@ import {
   FaTimes,
   FaChartLine,
 } from 'react-icons/fa'
+import { Spinner } from '@/components/ui/Spinner'
+import { pressable, pressableIcon, revealOnMount } from '@/lib/animations'
+import { AdminUser, clearAdminSession, getAdminToken, getAdminUser } from '@/lib/auth'
 
 interface AdminLayoutProps {
   children: ReactNode
@@ -25,23 +28,22 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [sidebarOpen, setSidebarOpen] = useState(true)
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<AdminUser | null>(null)
 
   useEffect(() => {
-    const token = localStorage.getItem('adminToken')
-    const userData = localStorage.getItem('adminUser')
+    const token = getAdminToken()
+    const adminUser = getAdminUser()
 
-    if (!token || !userData) {
+    if (!token || !adminUser) {
       router.push('/admin/login')
       return
     }
 
-    setUser(JSON.parse(userData))
+    setUser(adminUser)
   }, [router])
 
   const handleLogout = () => {
-    localStorage.removeItem('adminToken')
-    localStorage.removeItem('adminUser')
+    clearAdminSession()
     router.push('/admin/login')
   }
 
@@ -58,7 +60,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-900">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+        <Spinner />
       </div>
     )
   }
@@ -109,16 +111,14 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <div className="p-4 border-t border-gray-200 dark:border-gray-700">
               <Link href="/" target="_blank">
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  {...pressable}
                   className="w-full mb-2 px-4 py-2 text-sm bg-white dark:bg-black text-black dark:text-white border-2 border-black dark:border-white rounded-lg hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors"
                 >
                   View Site
                 </motion.button>
               </Link>
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                {...pressable}
                 onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm bg-black dark:bg-white text-white dark:text-black rounded-lg hover:bg-gray-800 dark:hover:bg-gray-200 transition-colors"
               >
@@ -140,8 +140,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-40">
           <div className="flex items-center justify-between px-6 py-4">
             <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              {...pressableIcon}
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
@@ -165,8 +164,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         {/* Page Content */}
         <main className="p-6">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...revealOnMount()}
             transition={{ duration: 0.3 }}
           >
             {children}

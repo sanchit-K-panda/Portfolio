@@ -1,7 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { popIn, revealOnView } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 import { FaReact, FaNodeJs, FaEthereum, FaGitAlt, FaCube, FaCode } from 'react-icons/fa'
 import { SiTypescript, SiSolidity, SiIpfs, SiRust, SiPolkadot } from 'react-icons/si'
 
@@ -21,31 +23,24 @@ const skills = [
 ]
 
 export function Skills() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
 
   return (
     <section id="skills" ref={ref} className="section bg-gray-50 dark:bg-gray-900">
       <div className="container-custom px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+        <SectionHeading
+          title="Skills & Expertise"
+          subtitle="Technologies and tools I work with to bring ideas to life"
+          inView={inView}
           transition={{ duration: 0.8 }}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold gradient-text mb-4">
-            Skills & Expertise
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto px-4">
-            Technologies and tools I work with to bring ideas to life
-          </p>
-        </motion.div>
+          subtitleClassName="max-w-2xl mx-auto px-4"
+        />
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
           {skills.map((skill, index) => (
             <motion.div
               key={skill.name}
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={inView ? { opacity: 1, scale: 1 } : {}}
+              {...revealOnView(inView, popIn)}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               whileHover={{ scale: 1.05, y: -5 }}
               className="card p-4 md:p-6 text-center group cursor-pointer"

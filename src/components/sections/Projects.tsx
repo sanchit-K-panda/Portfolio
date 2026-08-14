@@ -2,7 +2,9 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { fadeInUp, fadeInUpSmall } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 import Image from 'next/image'
 import { FaGithub, FaExternalLinkAlt } from 'react-icons/fa'
 import { ProjectModal } from '@/components/projects/ProjectModal'
@@ -70,7 +72,7 @@ const projects = [
 const categories = ['All', 'DeFi', 'NFT', 'DAO']
 
 export function Projects() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [selectedProject, setSelectedProject] = useState<typeof projects[0] | null>(null)
 
@@ -81,18 +83,12 @@ export function Projects() {
   return (
     <section id="projects" ref={ref} className="section bg-gray-50 dark:bg-gray-900">
       <div className="container-custom px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-12 md:mb-16"
+        <SectionHeading
+          title="Featured Projects"
+          subtitle="Some of my recent blockchain work"
+          inView={inView}
+          subtitleClassName="mb-8"
         >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold gradient-text mb-4">
-            Featured Projects
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-8">
-            Some of my recent blockchain work
-          </p>
-
           {/* Category Filter */}
           <div className="flex flex-wrap justify-center gap-3">
             {categories.map((category) => (
@@ -111,13 +107,13 @@ export function Projects() {
               </motion.button>
             ))}
           </div>
-        </motion.div>
+        </SectionHeading>
 
         <AnimatePresence mode="wait">
           <motion.div
             key={selectedCategory}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={fadeInUpSmall.hidden}
+            animate={fadeInUpSmall.visible}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8"
@@ -125,8 +121,8 @@ export function Projects() {
             {filteredProjects.map((project, index) => (
               <motion.div
                 key={project.id}
-                initial={{ opacity: 0, y: 50 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={fadeInUp.hidden}
+                animate={fadeInUp.visible}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -10 }}
                 className="card overflow-hidden group cursor-pointer"

@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { motion, useScroll, useSpring } from 'framer-motion'
+import { pressableIcon } from '@/lib/animations'
+import { scrollToTop } from '@/lib/utils'
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll()
@@ -33,10 +35,6 @@ export function BackToTop() {
     return () => unsubscribe()
   }, [scrollYProgress])
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   if (!show) return null
 
   return (
@@ -46,8 +44,7 @@ export function BackToTop() {
       exit={{ opacity: 0, scale: 0 }}
       onClick={scrollToTop}
       className="fixed bottom-8 right-8 w-14 h-14 rounded-full bg-black dark:bg-white text-white dark:text-black shadow-2xl hover:shadow-xl transition-shadow z-50 flex items-center justify-center group"
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.9 }}
+      {...pressableIcon}
     >
       {/* Circular progress */}
       <svg className="absolute inset-0 w-full h-full -rotate-90">

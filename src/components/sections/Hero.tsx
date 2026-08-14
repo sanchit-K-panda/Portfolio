@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion'
+import { fadeIn, pressableGrow, revealOnMount } from '@/lib/animations'
+import { scrollToSection } from '@/lib/utils'
 import { TypeAnimation } from 'react-type-animation'
 import { FaGithub, FaLinkedin, FaTwitter, FaChevronDown } from 'react-icons/fa'
 import { ParticleBackground } from '@/components/ui/ParticleBackground'
@@ -24,10 +26,6 @@ export function Hero() {
     window.addEventListener('mousemove', handleMouseMove)
     return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
-
-  const scrollToAbout = () => {
-    document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })
-  }
 
   return (
     <section
@@ -91,8 +89,7 @@ export function Hero() {
       <div className="relative z-10 container-custom text-center px-6 py-12">
         {/* Welcome Badge */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...revealOnMount()}
           transition={{ duration: 0.8 }}
           className="inline-block mb-8"
         >
@@ -109,8 +106,7 @@ export function Hero() {
           }}
         >
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            {...revealOnMount()}
             transition={{ duration: 0.8, delay: 0.2 }}
             className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-heading font-bold mb-6 leading-tight text-white"
           >
@@ -120,8 +116,7 @@ export function Hero() {
 
         {/* Typewriter Effect */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...revealOnMount()}
           transition={{ duration: 0.8, delay: 0.4 }}
           className="text-xl sm:text-2xl md:text-3xl lg:text-4xl text-white/90 mb-8 font-light min-h-[48px] flex items-center justify-center"
         >
@@ -144,8 +139,7 @@ export function Hero() {
 
         {/* Description */}
         <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...revealOnMount()}
           transition={{ duration: 0.8, delay: 0.6 }}
           className="text-base sm:text-lg md:text-xl text-white/80 max-w-2xl lg:max-w-3xl mx-auto mb-10 leading-relaxed px-4"
         >
@@ -155,24 +149,22 @@ export function Hero() {
 
         {/* CTA Buttons */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...revealOnMount()}
           transition={{ duration: 0.8, delay: 0.8 }}
           className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12"
         >
           <motion.button
             whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(255, 255, 255, 0.5)' }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
+            onClick={() => scrollToSection('projects')}
             className="w-full sm:w-auto px-8 py-4 bg-white text-gray-900 font-semibold rounded-lg shadow-2xl hover:shadow-white/50 transition-all text-base md:text-lg"
           >
             View My Work
           </motion.button>
           
           <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            {...pressableGrow}
+            onClick={() => scrollToSection('contact')}
             className="w-full sm:w-auto px-8 py-4 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-gray-900 transition-all text-base md:text-lg"
           >
             Get In Touch
@@ -181,8 +173,7 @@ export function Hero() {
 
         {/* Social Links */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          {...revealOnMount(fadeIn)}
           transition={{ duration: 0.8, delay: 1 }}
           className="flex justify-center gap-4 sm:gap-6 mb-16"
         >
@@ -214,7 +205,7 @@ export function Hero() {
             opacity: { delay: 1.2 },
             y: { duration: 2, repeat: Infinity },
           }}
-          onClick={scrollToAbout}
+          onClick={() => scrollToSection('about')}
           className="absolute bottom-10 left-1/2 transform -translate-x-1/2 text-white/80 hover:text-white transition-colors"
           aria-label="Scroll to content"
         >

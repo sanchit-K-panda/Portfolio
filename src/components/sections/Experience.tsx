@@ -1,7 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { revealOnView, slideInLeft } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 
 const experiences = [
   {
@@ -25,27 +27,18 @@ const experiences = [
 ]
 
 export function Experience() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
 
   return (
     <section id="experience" ref={ref} className="section bg-white dark:bg-gray-950">
       <div className="container-custom px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold gradient-text mb-4">
-            Experience
-          </h2>
-        </motion.div>
+        <SectionHeading title="Experience" inView={inView} />
 
         <div className="max-w-3xl mx-auto space-y-6">
           {experiences.map((exp, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, x: -50 }}
-              animate={inView ? { opacity: 1, x: 0 } : {}}
+              {...revealOnView(inView, slideInLeft)}
               transition={{ delay: index * 0.2 }}
               className="card p-4 md:p-6"
             >

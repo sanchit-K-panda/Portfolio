@@ -1,18 +1,18 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { fadeInUpSmall, revealOnView } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 import { DownloadCV } from '@/components/ui/DownloadCV'
 
 export function About() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
 
   return (
     <section id="about" ref={ref} className="section bg-white dark:bg-gray-950">
       <div className="container-custom">
         <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          {...revealOnView(inView)}
           transition={{ duration: 0.8 }}
           className="max-w-4xl mx-auto text-center px-4"
         >
@@ -30,8 +30,7 @@ export function About() {
           </p>
           
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
+            {...revealOnView(inView, fadeInUpSmall)}
             transition={{ duration: 0.6, delay: 0.8 }}
             className="flex justify-center"
           >

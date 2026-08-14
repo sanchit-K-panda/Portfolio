@@ -3,7 +3,9 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
+import { fadeIn, revealOnMount, slideInLeftSmall } from '@/lib/animations'
 import { adminLogin } from '@/lib/api'
+import { saveAdminSession } from '@/lib/auth'
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -22,9 +24,7 @@ export default function AdminLoginPage() {
     try {
       const data = await adminLogin(formData.email, formData.password)
 
-      // Store token
-      localStorage.setItem('adminToken', data.token)
-      localStorage.setItem('adminUser', JSON.stringify(data.user))
+      saveAdminSession(data.token, data.user)
 
       // Redirect to dashboard
       router.push('/admin/dashboard')
@@ -38,8 +38,7 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-secondary/5 to-accent/10 px-4">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        {...revealOnMount()}
         className="w-full max-w-md"
       >
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8">
@@ -76,8 +75,8 @@ export default function AdminLoginPage() {
           {/* Error Message */}
           {error && (
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={slideInLeftSmall.hidden}
+              animate={slideInLeftSmall.visible}
               className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg"
             >
               <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
@@ -158,8 +157,7 @@ export default function AdminLoginPage() {
 
           {/* Demo Credentials */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            {...revealOnMount(fadeIn)}
             transition={{ delay: 0.4 }}
             className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg"
           >

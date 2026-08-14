@@ -2,7 +2,11 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { pressable, revealOnView } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
+import { submitContactForm } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -18,8 +22,16 @@ const contactSchema = z.object({
 
 type ContactFormData = z.infer<typeof contactSchema>
 
+const fieldClassName =
+  'w-full px-4 py-3 text-sm md:text-base rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 outline-none transition-all'
+
+function FieldError({ message }: { message?: string }) {
+  if (!message) return null
+  return <p className="text-red-500 text-xs md:text-sm mt-1">{message}</p>
+}
+
 export function Contact() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
@@ -36,17 +48,7 @@ export function Contact() {
     setIsSubmitting(true)
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/contact`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to send message')
-      }
+      await submitContactForm(data)
 
       setSubmitStatus('success')
       reset()
@@ -75,22 +77,15 @@ export function Contact() {
   return (
     <section id="contact" ref={ref} className="section bg-gray-50 dark:bg-gray-900">
       <div className="container-custom max-w-4xl px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-8 md:mb-12"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold gradient-text mb-4">
-            Get In Touch
-          </h2>
-          <p className="text-base sm:text-lg md:text-xl text-gray-600 dark:text-gray-400">
-            Have a project in mind? Let&apos;s work together!
-          </p>
-        </motion.div>
+        <SectionHeading
+          title="Get In Touch"
+          subtitle="Have a project in mind? Let's work together!"
+          inView={inView}
+          className="mb-8 md:mb-12"
+        />
 
         <motion.form
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
+          {...revealOnView(inView)}
           transition={{ delay: 0.2 }}
           onSubmit={handleSubmit(onSubmit)}
           className="space-y-6"
@@ -100,12 +95,10 @@ export function Contact() {
               <label className="block text-sm md:text-base font-medium mb-2">Name</label>
               <input
                 {...register('name')}
-                className="w-full px-4 py-3 text-sm md:text-base rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 outline-none transition-all"
+                className={fieldClassName}
                 placeholder="Your name"
               />
-              {errors.name && (
-                <p className="text-red-500 text-xs md:text-sm mt-1">{errors.name.message}</p>
-              )}
+              <FieldError message={errors.name?.message} />
             </div>
 
             <div>
@@ -113,12 +106,10 @@ export function Contact() {
               <input
                 {...register('email')}
                 type="email"
-                className="w-full px-4 py-3 text-sm md:text-base rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 outline-none transition-all"
+                className={fieldClassName}
                 placeholder="your@email.com"
               />
-              {errors.email && (
-                <p className="text-red-500 text-xs md:text-sm mt-1">{errors.email.message}</p>
-              )}
+              <FieldError message={errors.email?.message} />
             </div>
           </div>
 
@@ -126,12 +117,10 @@ export function Contact() {
             <label className="block text-sm md:text-base font-medium mb-2">Subject</label>
             <input
               {...register('subject')}
-              className="w-full px-4 py-3 text-sm md:text-base rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 outline-none transition-all"
+              className={fieldClassName}
               placeholder="Project inquiry"
             />
-            {errors.subject && (
-              <p className="text-red-500 text-xs md:text-sm mt-1">{errors.subject.message}</p>
-            )}
+            <FieldError message={errors.subject?.message} />
           </div>
 
           <div>
@@ -139,17 +128,14 @@ export function Contact() {
             <textarea
               {...register('message')}
               rows={6}
-              className="w-full px-4 py-3 text-sm md:text-base rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 focus:ring-2 focus:ring-primary-500 outline-none transition-all resize-none"
+              className={cn(fieldClassName, 'resize-none')}
               placeholder="Tell me about your project..."
             />
-            {errors.message && (
-              <p className="text-red-500 text-xs md:text-sm mt-1">{errors.message.message}</p>
-            )}
+            <FieldError message={errors.message?.message} />
           </div>
 
           <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            {...pressable}
             type="submit"
             disabled={isSubmitting}
             className="w-full btn-primary disabled:opacity-50 text-base md:text-lg py-3 md:py-4"

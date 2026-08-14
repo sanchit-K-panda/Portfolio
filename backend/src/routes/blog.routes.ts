@@ -1,11 +1,13 @@
 import { Router } from 'express'
 import prisma from '../lib/prisma'
+import { asyncRoute } from '../lib/routes'
 
 const router = Router()
 
 // GET /api/blog - Get all published blog posts
-router.get('/', async (req, res) => {
-  try {
+router.get(
+  '/',
+  asyncRoute('Failed to fetch blog posts', async (req, res) => {
     const posts = await prisma.blogPost.findMany({
       where: { published: true },
       orderBy: { createdAt: 'desc' },
@@ -23,18 +25,17 @@ router.get('/', async (req, res) => {
       },
     })
     res.json(posts)
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch blog posts' })
-  }
-})
+  })
+)
 
 // GET /api/blog/:slug - Get single blog post
-router.get('/:slug', async (req, res) => {
-  try {
+router.get(
+  '/:slug',
+  asyncRoute('Failed to fetch blog post', async (req, res) => {
     const post = await prisma.blogPost.findUnique({
       where: { slug: req.params.slug },
     })
-    
+
     if (!post || !post.published) {
       return res.status(404).json({ error: 'Blog post not found' })
     }
@@ -46,9 +47,7 @@ router.get('/:slug', async (req, res) => {
     })
 
     res.json(post)
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch blog post' })
-  }
-})
+  })
+)
 
 export default router
