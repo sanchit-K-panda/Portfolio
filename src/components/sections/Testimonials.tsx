@@ -1,7 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { SectionHeading } from '@/components/ui/SectionHeading'
+import { revealOnView, scaleIn } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 import { FaStar } from 'react-icons/fa'
 
 const testimonials = [
@@ -20,27 +22,18 @@ const testimonials = [
 ]
 
 export function Testimonials() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.1 })
+  const [ref, inView] = useSectionInView()
 
   return (
     <section id="testimonials" ref={ref} className="section bg-white dark:bg-gray-950">
       <div className="container-custom px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 50 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          className="text-center mb-12 md:mb-16"
-        >
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-bold gradient-text mb-4">
-            Testimonials
-          </h2>
-        </motion.div>
+        <SectionHeading title="Testimonials" inView={inView} />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto">
           {testimonials.map((testimonial, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={inView ? { opacity: 1, scale: 1 } : {}}
+              {...revealOnView(inView, scaleIn)}
               transition={{ delay: index * 0.2 }}
               className="card p-6 md:p-8"
             >

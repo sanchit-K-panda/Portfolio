@@ -1,18 +1,18 @@
 import { Router } from 'express'
 import prisma from '../lib/prisma'
+import { asyncRoute } from '../lib/routes'
 
 const router = Router()
 
 // GET /api/experience - Get all experience
-router.get('/', async (req, res) => {
-  try {
+router.get(
+  '/',
+  asyncRoute('Failed to fetch experience', async (req, res) => {
     const experience = await prisma.experience.findMany({
       orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
     })
     res.json(experience)
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch experience' })
-  }
-})
+  })
+)
 
 export default router

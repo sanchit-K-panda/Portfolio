@@ -5,7 +5,9 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useTheme } from 'next-themes'
 import { FaSun, FaMoon, FaBars, FaTimes } from 'react-icons/fa'
-import { cn } from '@/lib/utils'
+import { pressableGrow, pressableIcon, slideInLeftSmall } from '@/lib/animations'
+import { useScrolledPast } from '@/lib/hooks'
+import { cn, scrollToSection } from '@/lib/utils'
 
 const navLinks = [
   { href: '#home', label: 'Home' },
@@ -18,7 +20,7 @@ const navLinks = [
 ]
 
 export function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
+  const isScrolled = useScrolledPast(50)
   const [activeSection, setActiveSection] = useState('home')
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { theme, setTheme } = useTheme()
@@ -28,8 +30,6 @@ export function Navbar() {
     setMounted(true)
     
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
-      
       // Update active section based on scroll position
       const sections = navLinks.map(link => link.href.substring(1))
       const currentSection = sections.find(section => {
@@ -50,12 +50,9 @@ export function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href)
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
-      setIsMenuOpen(false)
-    }
+  const navigateToSection = (href: string) => {
+    scrollToSection(href.substring(1))
+    setIsMenuOpen(false)
   }
 
   if (!mounted) return null
@@ -76,8 +73,7 @@ export function Navbar() {
           {/* Logo */}
           <Link href="/" className="group">
             <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              {...pressableGrow}
               className="text-2xl font-heading font-bold"
             >
               <span className="gradient-text">Sanchit</span>
@@ -89,7 +85,7 @@ export function Navbar() {
             {navLinks.map((link) => (
               <button
                 key={link.href}
-                onClick={() => scrollToSection(link.href)}
+                onClick={() => navigateToSection(link.href)}
                 className={cn(
                   'relative px-4 py-2 text-sm font-medium transition-colors rounded-lg',
                   activeSection === link.href.substring(1)
@@ -112,8 +108,7 @@ export function Navbar() {
           {/* Theme Toggle & Mobile Menu */}
           <div className="flex items-center space-x-4">
             <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              {...pressableIcon}
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
               className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
               aria-label="Toggle theme"
@@ -123,8 +118,7 @@ export function Navbar() {
 
             {/* Mobile menu button */}
             <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+              {...pressableIcon}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800"
               aria-label="Toggle menu"
@@ -148,10 +142,10 @@ export function Navbar() {
               {navLinks.map((link, index) => (
                 <motion.button
                   key={link.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={slideInLeftSmall.hidden}
+                  animate={slideInLeftSmall.visible}
                   transition={{ delay: index * 0.1 }}
-                  onClick={() => scrollToSection(link.href)}
+                  onClick={() => navigateToSection(link.href)}
                   className={cn(
                     'block w-full text-left px-4 py-3 rounded-lg transition-colors',
                     activeSection === link.href.substring(1)

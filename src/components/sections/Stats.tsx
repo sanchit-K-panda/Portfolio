@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useInView } from 'react-intersection-observer'
+import { revealOnView } from '@/lib/animations'
+import { useSectionInView } from '@/lib/hooks'
 import { useState, useEffect } from 'react'
 
 const stats = [
@@ -39,7 +40,7 @@ function AnimatedCounter({ value, inView }: { value: number; inView: boolean }) 
 }
 
 export function Stats() {
-  const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.3 })
+  const [ref, inView] = useSectionInView(0.3)
 
   return (
     <section ref={ref} className="section bg-gradient-to-r from-primary-600 to-secondary-600 py-16">
@@ -48,8 +49,7 @@ export function Stats() {
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 50 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
+              {...revealOnView(inView)}
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="text-center text-white"
             >

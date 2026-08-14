@@ -3,8 +3,12 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { Spinner } from '@/components/ui/Spinner'
 import { FaEnvelope, FaUser, FaClock, FaTrash, FaEye } from 'react-icons/fa'
 import toast from 'react-hot-toast'
+import { fadeInDownSmall, slideInLeftSmall } from '@/lib/animations'
+import { deleteContact as deleteContactRequest, fetchContacts as fetchContactsRequest } from '@/lib/api'
+import { formatDateTime } from '@/lib/utils'
 
 interface Contact {
   id: string
@@ -27,9 +31,7 @@ export default function ContactsPage() {
 
   const fetchContacts = async () => {
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      const response = await fetch(`${API_URL}/api/contact`)
-      const data = await response.json()
+      const data = await fetchContactsRequest()
       setContacts(Array.isArray(data) ? data : [])
     } catch (error) {
       console.error('Failed to fetch contacts:', error)
@@ -43,8 +45,7 @@ export default function ContactsPage() {
     if (!confirm('Are you sure you want to delete this message?')) return
 
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      await fetch(`${API_URL}/api/contact/${id}`, { method: 'DELETE' })
+      await deleteContactRequest(id)
       setContacts(contacts.filter((c) => c.id !== id))
       toast.success('Message deleted successfully')
     } catch (error) {
@@ -52,22 +53,11 @@ export default function ContactsPage() {
     }
   }
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
-  }
-
   if (loading) {
     return (
       <AdminLayout>
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          <Spinner />
         </div>
       </AdminLayout>
     )
@@ -78,8 +68,8 @@ export default function ContactsPage() {
       <div className="space-y-6">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={fadeInDownSmall.hidden}
+          animate={fadeInDownSmall.visible}
         >
           <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
             Contact Messages
@@ -103,8 +93,8 @@ export default function ContactsPage() {
               contacts.map((contact, index) => (
                 <motion.div
                   key={contact.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
+                  initial={slideInLeftSmall.hidden}
+                  animate={slideInLeftSmall.visible}
                   transition={{ delay: index * 0.05 }}
                   onClick={() => setSelectedContact(contact)}
                   className={`bg-white dark:bg-gray-800 rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all border-2 ${
@@ -147,7 +137,7 @@ export default function ContactsPage() {
 
                   <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-500">
                     <FaClock />
-                    {formatDate(contact.createdAt)}
+                    {formatDateTime(contact.createdAt)}
                   </div>
                 </motion.div>
               ))
@@ -183,7 +173,7 @@ export default function ContactsPage() {
                       </p>
                       <p className="text-gray-600 dark:text-gray-400 flex items-center gap-2">
                         <FaClock />
-                        {formatDate(selectedContact.createdAt)}
+                        {formatDateTime(selectedContact.createdAt)}
                       </p>
                     </div>
                   </div>

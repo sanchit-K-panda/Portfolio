@@ -1,10 +1,18 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import { fadeIn, revealOnMount } from '@/lib/animations'
+import {
+  fetchBlogPosts,
+  fetchContacts,
+  fetchProjects,
+  fetchSkills,
+  fetchSubscribers,
+  fetchTestimonials,
+} from '@/lib/api'
 
 interface DashboardStats {
   projects: number
@@ -29,16 +37,14 @@ export default function AdminDashboard() {
     // Fetch dashboard stats from backend
     const fetchStats = async () => {
       try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-        
         // Fetch all data in parallel
         const [projects, skills, testimonials, contacts, subscribers, blogPosts] = await Promise.all([
-          fetch(`${API_URL}/api/projects`).then(r => r.json()),
-          fetch(`${API_URL}/api/skills`).then(r => r.json()),
-          fetch(`${API_URL}/api/testimonials`).then(r => r.json()),
-          fetch(`${API_URL}/api/contact`).then(r => r.json()),
-          fetch(`${API_URL}/api/newsletter`).then(r => r.json()),
-          fetch(`${API_URL}/api/blog`).then(r => r.json()),
+          fetchProjects(),
+          fetchSkills(),
+          fetchTestimonials(),
+          fetchContacts(),
+          fetchSubscribers(),
+          fetchBlogPosts(),
         ])
 
         setStats({
@@ -82,8 +88,7 @@ export default function AdminDashboard() {
           {statCards.map((stat, index) => (
             <motion.div
               key={stat.title}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
+              {...revealOnMount()}
               transition={{ delay: index * 0.1 }}
             >
               <Link href={stat.link}>
@@ -103,8 +108,7 @@ export default function AdminDashboard() {
 
         {/* Quick Actions */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
+          {...revealOnMount()}
           transition={{ delay: 0.6 }}
           className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-8"
         >
@@ -125,8 +129,7 @@ export default function AdminDashboard() {
 
         {/* Coming Soon Notice */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          {...revealOnMount(fadeIn)}
           transition={{ delay: 0.8 }}
           className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-6"
         >
