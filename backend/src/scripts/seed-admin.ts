@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import prisma from '../lib/prisma'
 import dotenv from 'dotenv'
+import { logError } from '../lib/errors'
 
 dotenv.config()
 
@@ -13,7 +14,7 @@ async function seedAdmin() {
     const existing = await prisma.user.findUnique({ where: { email } })
 
     if (existing) {
-      console.log('❌ Admin user already exists')
+      console.log('ℹ️  Admin user already exists - nothing to do')
       return
     }
 
@@ -33,11 +34,12 @@ async function seedAdmin() {
     console.log(`📧 Email: ${admin.email}`)
     console.log(`🔑 Password: ${password}`)
     console.log('\n⚠️  Make sure to change the password after first login!')
-  } catch (error) {
-    console.error('❌ Error creating admin user:', error)
   } finally {
     await prisma.$disconnect()
   }
 }
 
-seedAdmin()
+seedAdmin().catch((error) => {
+  logError('seed-admin', error)
+  process.exitCode = 1
+})

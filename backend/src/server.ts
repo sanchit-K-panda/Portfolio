@@ -12,6 +12,7 @@ import experienceRoutes from './routes/experience.routes'
 import testimonialRoutes from './routes/testimonial.routes'
 import blogRoutes from './routes/blog.routes'
 import authRoutes from './routes/auth.routes'
+import { HttpError, logError, toError } from './lib/errors'
 
 dotenv.config()
 
@@ -53,20 +54,29 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
-// Error handling middleware
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack)
-  res.status(err.status || 500).json({
-    error: {
-      message: err.message || 'Internal Server Error',
-      status: err.status || 500
-    }
-  })
-})
-
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' })
+})
+
+// Error handling middleware - must stay last so every route error lands here
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const error = toError(err)
+  const status = error instanceof HttpError ? error.status : 500
+  const expose = error instanceof HttpError ? error.expose : false
+
+  logError(`${req.method} ${req.originalUrl}`, error)
+
+  if (res.headersSent) {
+    return next(error)
+  }
+
+  res.status(status).json({
+    error: {
+      message: expose ? error.message : 'Internal Server Error',
+      status,
+    },
+  })
 })
 
 // Start server
@@ -77,26 +87,30 @@ const server = app.listen(PORT, () => {
 })
 
 // Handle server errors
-server.on('error', (error: any) => {
+server.on('error', (error: NodeJS.ErrnoException) => {
   if (error.code === 'EADDRINUSE') {
-    console.error(`❌ Port ${PORT} is already in use`)
-    process.exit(1)
+    logError('server:listen', new Error(`Port ${PORT} is already in use`))
   } else {
-    console.error('❌ Server error:', error)
-    throw error
+    logError('server:listen', error)
   }
+  process.exit(1)
 })
+
+const shutdownOnFatalError = (context: string, error: unknown) => {
+  logError(context, error)
+  server.close(() => process.exit(1))
+  // Force exit if connections keep the server open
+  setTimeout(() => process.exit(1), 5000).unref()
+}
 
 // Handle uncaught exceptions
 process.on('uncaughtException', (error) => {
-  console.error('❌ Uncaught Exception:', error)
-  process.exit(1)
+  shutdownOnFatalError('uncaughtException', error)
 })
 
 // Handle unhandled promise rejections
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('❌ Unhandled Rejection at:', promise, 'reason:', reason)
-  process.exit(1)
+process.on('unhandledRejection', (reason) => {
+  shutdownOnFatalError('unhandledRejection', reason)
 })
 
 export default app

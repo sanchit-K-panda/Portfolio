@@ -1,6 +1,67 @@
 // API utility functions for frontend-backend communication
 
+import { ApiError } from './errors'
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+
+type ErrorBody = {
+  error?: string | { message?: string }
+  errors?: Array<{ msg?: string }>
+}
+
+function messageFromBody(body: unknown, fallback: string): string {
+  if (typeof body === 'string') return body.trim() || fallback
+  if (!body || typeof body !== 'object') return fallback
+
+  const { error, errors } = body as ErrorBody
+  if (typeof error === 'string' && error) return error
+  if (error && typeof error === 'object' && error.message) return error.message
+  if (Array.isArray(errors) && errors.length > 0) {
+    const messages = errors.map((e) => e.msg).filter((msg): msg is string => Boolean(msg))
+    if (messages.length > 0) return messages.join(', ')
+  }
+  return fallback
+}
+
+/**
+ * Reads the response body without letting a non-JSON body (HTML error page,
+ * plain-text rate-limit message, empty response) mask the original failure.
+ */
+async function parseBody(response: Response): Promise<unknown> {
+  const text = await response.text()
+  if (!text) return null
+  try {
+    return JSON.parse(text)
+  } catch {
+    return text
+  }
+}
+
+async function request<T>(path: string, init: RequestInit | undefined, fallbackMessage: string): Promise<T> {
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}${path}`, init)
+  } catch (error) {
+    // Network/CORS failures carry no status, so surface them as a 0 status.
+    throw new ApiError(`${fallbackMessage}: the server could not be reached`, 0, error)
+  }
+
+  const body = await parseBody(response)
+
+  if (!response.ok) {
+    throw new ApiError(messageFromBody(body, fallbackMessage), response.status, body)
+  }
+
+  return body as T
+}
+
+function jsonRequest(method: string, data: unknown): RequestInit {
+  return {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  }
+}
 
 // Contact Form Submission
 export async function submitContactForm(data: {
@@ -9,124 +70,61 @@ export async function submitContactForm(data: {
   subject: string
   message: string
 }) {
-  const response = await fetch(`${API_URL}/api/contact`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to send message')
-  }
-
-  return response.json()
+  return request('/api/contact', jsonRequest('POST', data), 'Failed to send message')
 }
 
 // Newsletter Subscription
 export async function subscribeToNewsletter(email: string) {
-  const response = await fetch(`${API_URL}/api/newsletter`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email }),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to subscribe')
-  }
-
-  return response.json()
+  return request('/api/newsletter', jsonRequest('POST', { email }), 'Failed to subscribe')
 }
 
 // Fetch Projects
 export async function fetchProjects() {
-  const response = await fetch(`${API_URL}/api/projects`)
-  
-  if (!response.ok) {
-    throw new Error('Failed to fetch projects')
-  }
-
-  return response.json()
+  return request('/api/projects', undefined, 'Failed to fetch projects')
 }
 
 // Fetch Skills
 export async function fetchSkills() {
-  const response = await fetch(`${API_URL}/api/skills`)
-  
-  if (!response.ok) {
-    throw new Error('Failed to fetch skills')
-  }
-
-  return response.json()
+  return request('/api/skills', undefined, 'Failed to fetch skills')
 }
 
 // Fetch Experience
 export async function fetchExperience() {
-  const response = await fetch(`${API_URL}/api/experience`)
-  
-  if (!response.ok) {
-    throw new Error('Failed to fetch experience')
-  }
-
-  return response.json()
+  return request('/api/experience', undefined, 'Failed to fetch experience')
 }
 
 // Fetch Testimonials
 export async function fetchTestimonials() {
-  const response = await fetch(`${API_URL}/api/testimonials`)
-  
-  if (!response.ok) {
-    throw new Error('Failed to fetch testimonials')
-  }
-
-  return response.json()
+  return request('/api/testimonials', undefined, 'Failed to fetch testimonials')
 }
 
 // Fetch Blog Posts
 export async function fetchBlogPosts() {
-  const response = await fetch(`${API_URL}/api/blog`)
-  
-  if (!response.ok) {
-    throw new Error('Failed to fetch blog posts')
-  }
+  return request('/api/blog', undefined, 'Failed to fetch blog posts')
+}
 
-  return response.json()
+// Fetch Contact Messages
+export async function fetchContacts() {
+  return request('/api/contact', { headers: getAuthHeaders() }, 'Failed to fetch messages')
+}
+
+// Fetch Newsletter Subscribers
+export async function fetchSubscribers() {
+  return request('/api/newsletter', { headers: getAuthHeaders() }, 'Failed to fetch subscribers')
 }
 
 // Increment Blog Post Views
 export async function incrementBlogViews(slug: string) {
-  const response = await fetch(`${API_URL}/api/blog/${slug}/view`, {
-    method: 'POST',
-  })
-
-  if (!response.ok) {
-    throw new Error('Failed to increment views')
-  }
-
-  return response.json()
+  return request(`/api/blog/${slug}/view`, { method: 'POST' }, 'Failed to increment views')
 }
 
 // Admin Authentication
 export async function adminLogin(email: string, password: string) {
-  const response = await fetch(`${API_URL}/api/auth/login`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ email, password }),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Login failed')
-  }
-
-  return response.json()
+  return request<{ token: string; user: { id: string; email: string; role: string } }>(
+    '/api/auth/login',
+    jsonRequest('POST', { email, password }),
+    'Login failed'
+  )
 }
 
 // Admin API calls with authentication
@@ -139,48 +137,37 @@ function getAuthHeaders() {
 }
 
 // Admin - Create Project
-export async function createProject(data: any) {
-  const response = await fetch(`${API_URL}/api/projects`, {
-    method: 'POST',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to create project')
-  }
-
-  return response.json()
+export async function createProject(data: unknown) {
+  return request(
+    '/api/projects',
+    { method: 'POST', headers: getAuthHeaders(), body: JSON.stringify(data) },
+    'Failed to create project'
+  )
 }
 
 // Admin - Update Project
-export async function updateProject(id: string, data: any) {
-  const response = await fetch(`${API_URL}/api/projects/${id}`, {
-    method: 'PUT',
-    headers: getAuthHeaders(),
-    body: JSON.stringify(data),
-  })
-
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to update project')
-  }
-
-  return response.json()
+export async function updateProject(id: string, data: unknown) {
+  return request(
+    `/api/projects/${id}`,
+    { method: 'PUT', headers: getAuthHeaders(), body: JSON.stringify(data) },
+    'Failed to update project'
+  )
 }
 
 // Admin - Delete Project
 export async function deleteProject(id: string) {
-  const response = await fetch(`${API_URL}/api/projects/${id}`, {
-    method: 'DELETE',
-    headers: getAuthHeaders(),
-  })
+  return request(
+    `/api/projects/${id}`,
+    { method: 'DELETE', headers: getAuthHeaders() },
+    'Failed to delete project'
+  )
+}
 
-  if (!response.ok) {
-    const error = await response.json()
-    throw new Error(error.error || 'Failed to delete project')
-  }
-
-  return response.json()
+// Admin - Delete Contact Message
+export async function deleteContact(id: string) {
+  return request(
+    `/api/contact/${id}`,
+    { method: 'DELETE', headers: getAuthHeaders() },
+    'Failed to delete message'
+  )
 }

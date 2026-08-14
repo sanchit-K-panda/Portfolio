@@ -8,6 +8,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import confetti from 'canvas-confetti'
 import toast from 'react-hot-toast'
+import { submitContactForm } from '@/lib/api'
+import { getErrorMessage, reportError } from '@/lib/errors'
 
 const contactSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
@@ -36,17 +38,7 @@ export function Contact() {
     setIsSubmitting(true)
     
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/contact`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      })
-
-      if (!response.ok) {
-        throw new Error('Failed to send message')
-      }
+      await submitContactForm(data)
 
       setSubmitStatus('success')
       reset()
@@ -63,9 +55,9 @@ export function Contact() {
 
       setTimeout(() => setSubmitStatus('idle'), 3000)
     } catch (error) {
-      console.error('Contact form error:', error)
+      reportError('contact-form', error)
       setSubmitStatus('error')
-      toast.error('Failed to send message. Please try again.')
+      toast.error(getErrorMessage(error, 'Failed to send message. Please try again.'))
       setTimeout(() => setSubmitStatus('idle'), 3000)
     } finally {
       setIsSubmitting(false)

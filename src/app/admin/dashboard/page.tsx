@@ -4,7 +4,17 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import Link from 'next/link'
+import toast from 'react-hot-toast'
 import { AdminLayout } from '@/components/admin/AdminLayout'
+import {
+  fetchBlogPosts,
+  fetchContacts,
+  fetchProjects,
+  fetchSkills,
+  fetchSubscribers,
+  fetchTestimonials,
+} from '@/lib/api'
+import { reportError } from '@/lib/errors'
 
 interface DashboardStats {
   projects: number
@@ -26,32 +36,42 @@ export default function AdminDashboard() {
   })
 
   useEffect(() => {
-    // Fetch dashboard stats from backend
+    // Each stat is loaded independently so a single failing endpoint neither
+    // hides the others nor silently passes as a count of zero.
     const fetchStats = async () => {
-      try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-        
-        // Fetch all data in parallel
-        const [projects, skills, testimonials, contacts, subscribers, blogPosts] = await Promise.all([
-          fetch(`${API_URL}/api/projects`).then(r => r.json()),
-          fetch(`${API_URL}/api/skills`).then(r => r.json()),
-          fetch(`${API_URL}/api/testimonials`).then(r => r.json()),
-          fetch(`${API_URL}/api/contact`).then(r => r.json()),
-          fetch(`${API_URL}/api/newsletter`).then(r => r.json()),
-          fetch(`${API_URL}/api/blog`).then(r => r.json()),
-        ])
+      const sources: Array<{ key: keyof DashboardStats; load: () => Promise<unknown> }> = [
+        { key: 'projects', load: fetchProjects },
+        { key: 'skills', load: fetchSkills },
+        { key: 'testimonials', load: fetchTestimonials },
+        { key: 'contacts', load: fetchContacts },
+        { key: 'subscribers', load: fetchSubscribers },
+        { key: 'blogPosts', load: fetchBlogPosts },
+      ]
 
-        setStats({
-          projects: Array.isArray(projects) ? projects.length : 0,
-          skills: Array.isArray(skills) ? skills.length : 0,
-          testimonials: Array.isArray(testimonials) ? testimonials.length : 0,
-          contacts: Array.isArray(contacts) ? contacts.length : 0,
-          subscribers: Array.isArray(subscribers) ? subscribers.length : 0,
-          blogPosts: Array.isArray(blogPosts) ? blogPosts.length : 0,
-        })
-      } catch (error) {
-        console.error('Failed to fetch stats:', error)
-        // Keep stats at 0 if fetch fails
+      const results = await Promise.allSettled(sources.map((source) => source.load()))
+      const counts: Partial<DashboardStats> = {}
+      const failed: string[] = []
+
+      results.forEach((result, index) => {
+        const { key } = sources[index]
+        if (result.status === 'fulfilled' && Array.isArray(result.value)) {
+          counts[key] = result.value.length
+          return
+        }
+
+        failed.push(key)
+        reportError(
+          `admin-dashboard:${key}`,
+          result.status === 'rejected'
+            ? result.reason
+            : new Error(`Expected an array of ${key}, got ${typeof result.value}`)
+        )
+      })
+
+      setStats((current) => ({ ...current, ...counts }))
+
+      if (failed.length > 0) {
+        toast.error(`Failed to load stats: ${failed.join(', ')}`)
       }
     }
 
