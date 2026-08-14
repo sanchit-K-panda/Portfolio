@@ -67,7 +67,7 @@
 
 **Demo Credentials**:
 - Email: `admin@sanchit.dev`
-- Password: `admin123`
+- Password: `<your ADMIN_PASSWORD>`
 
 ### 7. ✅ Newsletter Subscription Feature
 - **Newsletter Component**: Email form with validation
@@ -188,7 +188,7 @@ npm run dev
 2. **Admin Dashboard**:
    - Go to: http://localhost:3000/admin/login
    - Email: `admin@sanchit.dev`
-   - Password: `admin123`
+   - Password: `<your ADMIN_PASSWORD>`
    - ✅ View dashboard with stats
 
 3. **API Endpoints**:

@@ -155,22 +155,6 @@ export default function AdminLoginPage() {
               )}
             </button>
           </form>
-
-          {/* Demo Credentials */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.4 }}
-            className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg"
-          >
-            <p className="text-xs text-blue-600 dark:text-blue-400 font-medium mb-2">
-              Demo Credentials:
-            </p>
-            <p className="text-xs text-blue-600 dark:text-blue-400">
-              Email: admin@sanchit.dev<br />
-              Password: admin123
-            </p>
-          </motion.div>
         </div>
       </motion.div>
     </div>

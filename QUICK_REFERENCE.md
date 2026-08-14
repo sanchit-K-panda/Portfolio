@@ -33,7 +33,7 @@ npm run dev
 ## Admin Credentials
 
 **Email**: `admin@sanchit.dev`  
-**Password**: `admin123`
+**Password**: `<your ADMIN_PASSWORD>`
 
 ⚠️ Change password after first login in production!
 
@@ -78,7 +78,7 @@ curl http://localhost:5000/api/projects
 ```powershell
 curl -X POST http://localhost:5000/api/auth/login `
   -H "Content-Type: application/json" `
-  -d '{\"email\":\"admin@sanchit.dev\",\"password\":\"admin123\"}'
+  -d '{\"email\":\"admin@sanchit.dev\",\"password\":\"<your ADMIN_PASSWORD>\"}'
 ```
 
 ### Test Contact Form
@@ -136,7 +136,7 @@ NEXT_PUBLIC_SENTRY_DSN=your-sentry-dsn (optional)
 ### Backend (.env)
 ```env
 DATABASE_URL=mongodb://localhost:27017/portfolio
-JWT_SECRET=8f3e9a7b2c1d4e5f6a7b8c9d0e1f2a3b...
+JWT_SECRET=<64-char random hex, e.g. openssl rand -hex 32>
 PORT=5000
 NODE_ENV=development
 FRONTEND_URL=http://localhost:3000

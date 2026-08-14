@@ -65,6 +65,11 @@ router.post(
 // POST /api/newsletter/unsubscribe - Unsubscribe from newsletter
 router.post('/unsubscribe', [body('email').isEmail().normalizeEmail()], async (req, res) => {
   try {
+    const errors = validationResult(req)
+    if (!errors.isEmpty()) {
+      return res.status(400).json({ errors: errors.array() })
+    }
+
     const { email } = req.body
 
     await prisma.subscriber.update({

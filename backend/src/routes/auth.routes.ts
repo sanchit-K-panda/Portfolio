@@ -2,13 +2,24 @@ import express, { Request, Response } from 'express'
 import { body, validationResult } from 'express-validator'
 import bcrypt from 'bcryptjs'
 import jwt from 'jsonwebtoken'
+import rateLimit from 'express-rate-limit'
 import prisma from '../lib/prisma'
+import { getJwtSecret } from '../lib/config'
 
 const router = express.Router()
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Too many login attempts from this IP, please try again later.',
+  standardHeaders: true,
+  legacyHeaders: false,
+})
 
 // POST /api/auth/login - Admin login
 router.post(
   '/login',
+  loginLimiter,
   [
     body('email').isEmail().normalizeEmail(),
     body('password').isLength({ min: 6 })
@@ -37,7 +48,7 @@ router.post(
 
       const token = jwt.sign(
         { userId: user.id, email: user.email, role: user.role },
-        process.env.JWT_SECRET || 'your-secret-key',
+        getJwtSecret(),
         { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
       )
 

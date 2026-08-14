@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { FaEnvelope, FaUser, FaClock, FaTrash, FaEye } from 'react-icons/fa'
 import toast from 'react-hot-toast'
+import { getAuthHeaders } from '@/lib/api'
 
 interface Contact {
   id: string
@@ -28,7 +29,9 @@ export default function ContactsPage() {
   const fetchContacts = async () => {
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      const response = await fetch(`${API_URL}/api/contact`)
+      const response = await fetch(`${API_URL}/api/contact`, {
+        headers: getAuthHeaders(),
+      })
       const data = await response.json()
       setContacts(Array.isArray(data) ? data : [])
     } catch (error) {
@@ -44,7 +47,11 @@ export default function ContactsPage() {
 
     try {
       const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      await fetch(`${API_URL}/api/contact/${id}`, { method: 'DELETE' })
+      const response = await fetch(`${API_URL}/api/contact/${id}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders(),
+      })
+      if (!response.ok) throw new Error('Failed to delete message')
       setContacts(contacts.filter((c) => c.id !== id))
       toast.success('Message deleted successfully')
     } catch (error) {

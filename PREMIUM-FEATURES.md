@@ -281,7 +281,7 @@ Gradients:
 8. **All Animations:** Everything moves smoothly!
 
 ### Admin Dashboard (http://localhost:3000/admin/login)
-1. **Login:** Use `admin@sanchit.dev` / `admin123`
+1. **Login:** Use `admin@sanchit.dev` / `<your ADMIN_PASSWORD>`
 2. **Dashboard:** See real-time stats from database
 3. **Analytics:** View charts and activity feed
 4. **Contacts:** Manage contact form submissions

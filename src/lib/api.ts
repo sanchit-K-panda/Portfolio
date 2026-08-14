@@ -130,7 +130,7 @@ export async function adminLogin(email: string, password: string) {
 }
 
 // Admin API calls with authentication
-function getAuthHeaders() {
+export function getAuthHeaders() {
   const token = localStorage.getItem('adminToken')
   return {
     'Content-Type': 'application/json',
