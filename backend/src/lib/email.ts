@@ -21,24 +21,21 @@ if (process.env.EMAIL_USER && process.env.EMAIL_PASS) {
   })
 }
 
+/**
+ * Sends an email and rejects when delivery fails. Callers that treat email as
+ * optional must catch and log the rejection explicitly.
+ */
 export async function sendEmail({ to, subject, html }: EmailOptions): Promise<void> {
   if (!transporter) {
-    console.log('⚠️  Email not configured - skipping email to:', to)
-    console.log('   Subject:', subject)
-    return // Don't throw error, just log and continue
+    console.warn(`⚠️  Email not configured - skipping email to ${to} (subject: ${subject})`)
+    return
   }
 
-  try {
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM || 'noreply@sanchit.dev',
-      to,
-      subject,
-      html,
-    })
-    console.log(`✅ Email sent to ${to}`)
-  } catch (error) {
-    console.error('❌ Email error:', error)
-    // Don't throw error - email is optional, the form submission should still work
-    console.log('⚠️  Continuing without email notification')
-  }
+  await transporter.sendMail({
+    from: process.env.EMAIL_FROM || 'noreply@sanchit.dev',
+    to,
+    subject,
+    html,
+  })
+  console.log(`✅ Email sent to ${to}`)
 }

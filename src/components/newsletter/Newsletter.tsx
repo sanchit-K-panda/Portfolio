@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import confetti from 'canvas-confetti'
 import { FaPaperPlane } from 'react-icons/fa'
+import { subscribeToNewsletter } from '@/lib/api'
+import { getErrorMessage, reportError } from '@/lib/errors'
 
 export function Newsletter() {
   const [email, setEmail] = useState('')
@@ -15,30 +17,22 @@ export function Newsletter() {
     setStatus('loading')
 
     try {
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'}/api/newsletter`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
-      })
+      await subscribeToNewsletter(email)
 
-      if (response.ok) {
-        setStatus('success')
-        setMessage('Thanks for subscribing! Check your email for confirmation.')
-        setEmail('')
-        
-        // Trigger confetti
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: { y: 0.6 }
-        })
-      } else {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Subscription failed')
-      }
-    } catch (error: any) {
+      setStatus('success')
+      setMessage('Thanks for subscribing! Check your email for confirmation.')
+      setEmail('')
+
+      // Trigger confetti
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 }
+      })
+    } catch (error) {
+      reportError('newsletter-subscribe', error)
       setStatus('error')
-      setMessage(error.message || 'Something went wrong. Please try again.')
+      setMessage(getErrorMessage(error))
     }
 
     setTimeout(() => {

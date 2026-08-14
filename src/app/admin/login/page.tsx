@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { adminLogin } from '@/lib/api'
+import { getErrorMessage, reportError } from '@/lib/errors'
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -28,8 +29,9 @@ export default function AdminLoginPage() {
 
       // Redirect to dashboard
       router.push('/admin/dashboard')
-    } catch (err: any) {
-      setError(err.message || 'Login failed. Please try again.')
+    } catch (err) {
+      reportError('admin-login', err)
+      setError(getErrorMessage(err, 'Login failed. Please try again.'))
     } finally {
       setLoading(false)
     }

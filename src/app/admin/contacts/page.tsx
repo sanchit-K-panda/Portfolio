@@ -5,6 +5,8 @@ import { motion } from 'framer-motion'
 import { AdminLayout } from '@/components/admin/AdminLayout'
 import { FaEnvelope, FaUser, FaClock, FaTrash, FaEye } from 'react-icons/fa'
 import toast from 'react-hot-toast'
+import { deleteContact as deleteContactRequest, fetchContacts } from '@/lib/api'
+import { getErrorMessage, reportError } from '@/lib/errors'
 
 interface Contact {
   id: string
@@ -22,18 +24,19 @@ export default function ContactsPage() {
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null)
 
   useEffect(() => {
-    fetchContacts()
+    loadContacts()
   }, [])
 
-  const fetchContacts = async () => {
+  const loadContacts = async () => {
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      const response = await fetch(`${API_URL}/api/contact`)
-      const data = await response.json()
-      setContacts(Array.isArray(data) ? data : [])
+      const data = await fetchContacts()
+      if (!Array.isArray(data)) {
+        throw new Error(`Expected an array of messages, got ${typeof data}`)
+      }
+      setContacts(data)
     } catch (error) {
-      console.error('Failed to fetch contacts:', error)
-      toast.error('Failed to load messages')
+      reportError('admin-contacts:load', error)
+      toast.error(getErrorMessage(error, 'Failed to load messages'))
     } finally {
       setLoading(false)
     }
@@ -43,12 +46,13 @@ export default function ContactsPage() {
     if (!confirm('Are you sure you want to delete this message?')) return
 
     try {
-      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
-      await fetch(`${API_URL}/api/contact/${id}`, { method: 'DELETE' })
-      setContacts(contacts.filter((c) => c.id !== id))
+      // Only drop the message locally once the server confirms the delete
+      await deleteContactRequest(id)
+      setContacts((current) => current.filter((c) => c.id !== id))
       toast.success('Message deleted successfully')
     } catch (error) {
-      toast.error('Failed to delete message')
+      reportError('admin-contacts:delete', error)
+      toast.error(getErrorMessage(error, 'Failed to delete message'))
     }
   }
 
